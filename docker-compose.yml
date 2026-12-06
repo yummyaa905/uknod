@@ -1,0 +1,22 @@
+# Generic single-node deployment (any Docker host / VPS / local).
+#
+#   UUID=$(cat /proc/sys/kernel/random/uuid) docker compose up --build
+#
+# The same image is what every PaaS builds from the root Dockerfile, so this
+# file is also the quickest way to smoke-test a config before pushing it.
+services:
+  edge:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: edge:generic
+    ports:
+      - "${PORT:-8080}:${PORT:-8080}"
+    environment:
+      PORT: "${PORT:-8080}"
+      BIND: "0.0.0.0"
+      TRANSPORT: "${TRANSPORT:-xhttp}"
+      PATH_URI: "${PATH_URI:-/assets/app-8f21.js}"
+      LOGLEVEL: "${LOGLEVEL:-warning}"
+      UUID: "${UUID:?set UUID first, e.g. UUID=$(cat /proc/sys/kernel/random/uuid)}"
+    restart: unless-stopped

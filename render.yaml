@@ -1,0 +1,25 @@
+# Render blueprint (https://render.com/docs/blueprint-spec).
+#
+#   commit this file, then "New > Blueprint" in the Render dashboard.
+#   Render provides PORT automatically; entry.sh picks it up.
+#   Set UUID in the dashboard when prompted (sync: false).
+services:
+  - type: web
+    name: edge
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: BIND
+        value: 0.0.0.0
+      - key: TRANSPORT
+        value: xhttp
+      - key: PATH_URI
+        value: /assets/app-8f21.js
+      - key: LOGLEVEL
+        value: warning
+      # PORT is injected by Render; leave it unset here.
+      - key: UUID
+        sync: false

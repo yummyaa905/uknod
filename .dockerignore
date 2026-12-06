@@ -1,0 +1,9 @@
+# Keep the build context small — the builder stage clones source itself.
+src/
+work/
+bin/
+.git/
+*.tmp
+__pycache__/
+*.pyc
+media/

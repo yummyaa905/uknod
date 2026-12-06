@@ -1,0 +1,30 @@
+# Fast correctness checks that don't need a full image build.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: De-brand pairs are equal length
+        run: python3 build/patchstrings.py --check
+
+      - name: Shell syntax
+        run: |
+          for f in entry.sh deploy/*.sh build/*.sh test/*.sh; do
+            sh -n "$f" && echo "ok: $f"
+          done

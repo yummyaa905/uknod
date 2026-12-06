@@ -1,0 +1,23 @@
+{
+  "name": "edge",
+  "description": "De-branded Xray-core VLESS edge for generic PaaS",
+  "stack": "container",
+  "env": {
+    "UUID": {
+      "description": "VLESS client UUID (shared secret between server and client)",
+      "generator": "secret"
+    },
+    "BIND": {
+      "value": "0.0.0.0"
+    },
+    "TRANSPORT": {
+      "value": "xhttp"
+    },
+    "PATH_URI": {
+      "value": "/assets/app-8f21.js"
+    },
+    "LOGLEVEL": {
+      "value": "warning"
+    }
+  }
+}

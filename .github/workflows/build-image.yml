@@ -1,0 +1,72 @@
+# Build the generic image on GitHub and push it to GitHub Container Registry.
+#
+# The root Dockerfile is multi-stage: it clones Xray-core, re-modules it,
+# applies the camouflage patch, compiles, de-brands and runs the fingerprint
+# gate — so the runner needs nothing pre-installed beyond Docker.
+#
+# Resulting image refs:
+#   ghcr.io/<owner>/<repo>:latest      # default branch
+#   ghcr.io/<owner>/<repo>:main        # branch pushes
+#   ghcr.io/<owner>/<repo>:v1.2.3      # on a v* tag (semver)
+#
+# Uses the workflow's built-in GITHUB_TOKEN.
+name: build-image
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+concurrency:
+  group: build-image-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    # cloning xray-core + a full Go build takes a while; cache makes reruns fast
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Image metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=ref,event=branch
+            type=ref,event=tag
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            PIN=919d0ae
+            MOD=gitlab.com/orph/edge-core
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

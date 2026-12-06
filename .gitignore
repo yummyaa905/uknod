@@ -1,0 +1,6 @@
+/src/
+/work/
+/bin/
+*.tmp
+__pycache__/
+*.pyc
